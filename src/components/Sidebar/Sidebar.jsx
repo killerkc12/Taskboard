@@ -80,10 +80,17 @@ const Sidebar = ({ open, onClose, boards, currentId, onSwitch }) => {
         go(id);
     };
 
+    const [signingOut, setSigningOut] = useState(false);
     const logout = async () => {
-        await ssoSignOut(auth);
-        localStorage.clear();
-        dispatch({ type: 'CLEAR' });
+        if (signingOut) return;
+        setSigningOut(true);
+        try {
+            await ssoSignOut(auth);
+            localStorage.clear();
+            dispatch({ type: 'CLEAR' });
+        } finally {
+            setSigningOut(false);
+        }
     };
 
     return (
@@ -171,7 +178,9 @@ const Sidebar = ({ open, onClose, boards, currentId, onSwitch }) => {
                 </section>
 
                 <div className="sidebar__foot">
-                    <button type="button" className="sidebar__logout" onClick={logout}><MdLogout /> Sign out of all apps</button>
+                    <button type="button" className="sidebar__logout" onClick={logout} disabled={signingOut} aria-busy={signingOut}>
+                        {signingOut ? <span className="sidebar__spinner" aria-hidden="true" /> : <MdLogout />} {signingOut ? 'Signing out…' : 'Sign out of all apps'}
+                    </button>
                     <a href="https://killerkc12.in/" className="sidebar__more">More from killerkc12</a>
                 </div>
             </aside>
