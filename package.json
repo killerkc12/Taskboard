@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
-    "@killerkc12/shared": "https://codeload.github.com/killerkc12/killerkc12-shared/tar.gz/fee4968d382b82fdabd6afb224995094e7046874",
+    "@killerkc12/shared": "https://codeload.github.com/killerkc12/killerkc12-shared/tar.gz/4233071d1615b6de13f2f14f29952e9a6d22c23d",
     "firebase": "12.19.0",
     "posthog-js": "^1.449.2",
     "react": "^18.2.0",

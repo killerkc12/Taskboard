@@ -1,7 +1,7 @@
 import React from 'react';
 import { BsCheckCircleFill, BsCircle, BsLightningChargeFill, BsArrowRight } from 'react-icons/bs';
 import { MdViewColumn, MdCheckCircle, MdSync, MdDevices, MdLock } from 'react-icons/md';
-import { goToLogin } from '@killerkc12/shared';
+import { goToLogin, FamilyBar, FamilyFooter } from '@killerkc12/shared';
 import './Landing.css';
 
 // Public marketing page for signed-out visitors. Sign-in buttons go to auth.killerkc12.in.
@@ -21,13 +21,6 @@ const features = [
     { icon: MdLock, title: 'Private to you', text: 'Your boards are only visible to your account. Nobody else can read them.' },
 ];
 
-const LINKS = [
-    ['More projects', 'https://killerkc12.in/'],
-    ['GitHub', 'https://github.com/killerkc12'],
-    ['LinkedIn', 'https://www.linkedin.com/in/killerkc12/'],
-    ['YouTube', 'https://www.youtube.com/channel/UCAmdURTMLgwCJuiswA9P2Gg/'],
-];
-
 const steps = [
     ['Sign in with Google', 'One free account for every killerkc12.in app.'],
     ['Make your lists', 'Start with To do, add whatever lists suit you.'],
@@ -36,6 +29,7 @@ const steps = [
 
 const Landing = () => (
     <div className='landing'>
+        <FamilyBar current='taskboard' maxWidth='none' gutter='max(5vw, 16px)' />
         <nav className='landing__nav'>
             <span className='landing__brand'><span className='landing__mark'><BsCheckCircleFill /></span>TaskBoard</span>
             <div className='landing__navlinks'>
@@ -107,15 +101,8 @@ const Landing = () => (
             <button className='landing__btn' onClick={goToLogin}>Get started free <BsArrowRight /></button>
         </section>
 
-        <footer className='landing__footer'>
-            <span>TaskBoard by killerkc12</span>
-            <span>
-                {LINKS.map(([label, href]) => (
-                    <a key={label} href={href} target={href.includes('killerkc12.in') ? undefined : '_blank'} rel='noopener noreferrer'>{label}</a>
-                ))}
-            </span>
-            <p className='landing__privacy'>Privacy-friendly analytics (PostHog) to count visits. No cookies, no ads.</p>
-        </footer>
+        {/* Footer (shared by every killerkc12.in site) */}
+        <FamilyFooter maxWidth='none' gutter='max(5vw, 16px)' note='Privacy-friendly analytics (PostHog) to count visits. No cookies, no ads.' />
     </div>
 );
 
