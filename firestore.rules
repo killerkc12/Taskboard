@@ -1,7 +1,7 @@
 rules_version = '2';
 // Shared rules for the (default) Firestore database of project killerkc12-build.
-// Used by FinTrack Pro, MasteryTech and Taskboard. The same file lives in all
-// three repos; keep them identical and publish it once in the Firebase console.
+// Used by FinTrack Pro, MasteryTech, Taskboard and FitTrack. The same file lives in all
+// four repos; keep them identical and publish it once in the Firebase console.
 // Anything not matched below is denied.
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -28,17 +28,23 @@ service cloud.firestore {
                    'rules', 'settings', 'shopping', 'warranties'];
     }
 
+    // ---------------- FitTrack (owner field: userId) ----------------------
+    // fitState is one document per user, keyed by their uid.
+    function fittrackCol(c) {
+      return c in ['fitSessions', 'fitSets', 'fitWeights', 'fitExercises', 'fitState'];
+    }
+
     // ---------------- Taskboard (owner field: uid) ----------------------
     function taskboardCol(c) {
       return c in ['Board', 'TaskList', 'Task'];
     }
 
     match /{col}/{id} {
-      allow read, delete: if (fintrackCol(col) && ownsDoc('userId'))
+      allow read, delete: if ((fintrackCol(col) || fittrackCol(col)) && ownsDoc('userId'))
                           || (taskboardCol(col) && ownsDoc('uid'));
-      allow create:       if (fintrackCol(col) && ownsNew('userId'))
+      allow create:       if ((fintrackCol(col) || fittrackCol(col)) && ownsNew('userId'))
                           || (taskboardCol(col) && ownsNew('uid'));
-      allow update:       if (fintrackCol(col) && ownsDoc('userId') && ownsNew('userId'))
+      allow update:       if ((fintrackCol(col) || fittrackCol(col)) && ownsDoc('userId') && ownsNew('userId'))
                           || (taskboardCol(col) && ownsDoc('uid') && ownsNew('uid'));
     }
 
