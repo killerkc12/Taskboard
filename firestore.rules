@@ -25,7 +25,7 @@ service cloud.firestore {
     function fintrackCol(c) {
       return c in ['accounts', 'transactions', 'cards', 'loans', 'policies', 'categories',
                    'budgets', 'goals', 'planned', 'debts', 'feedback', 'templates',
-                   'rules', 'settings'];
+                   'rules', 'settings', 'shopping', 'warranties'];
     }
 
     // ---------------- Taskboard (owner field: uid) ----------------------
