@@ -1,17 +1,22 @@
 /* eslint-disable react/prop-types */
 import React, { useEffect, useRef, useState } from 'react';
-import { addDoc, collection, doc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { collection, doc, getDocs, query, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { IoIosArrowDown } from 'react-icons/io';
 import { MdAdd, MdCheck, MdDelete, MdEdit } from 'react-icons/md';
 import { auth, db } from '../../firebase/firebase';
+import { inBackground } from '../../utils/write';
 import './BoardPicker.css';
 
 /** Creates a board with a starter "To do" list and returns its id. */
 export async function createBoard(board_name) {
     const uid = auth.currentUser.uid;
-    const board = await addDoc(collection(db, 'Board'), { board_name, uid, createdOn: new Date() });
+    // Ids are made on this device, so the new board can open straight away.
+    const board = doc(collection(db, 'Board'));
+    const batch = writeBatch(db);
+    batch.set(board, { board_name, uid, createdOn: new Date() });
     // Every new board starts with one list so there is somewhere to add tasks.
-    await addDoc(collection(db, 'TaskList'), { uid, board_id: board.id, tasklist_name: 'To do', createdOn: new Date() });
+    batch.set(doc(collection(db, 'TaskList')), { uid, board_id: board.id, tasklist_name: 'To do', createdOn: new Date() });
+    inBackground(batch.commit());
     return board.id;
 }
 
@@ -46,7 +51,7 @@ const BoardPicker = ({ boards, current, onSwitch }) => {
     const renameBoard = async () => {
         const board_name = name.trim();
         if (!board_name || !current) return;
-        await updateDoc(doc(db, 'Board', current.id), { board_name });
+        inBackground(updateDoc(doc(db, 'Board', current.id), { board_name }));
         setMode(null); setName('');
     };
 
@@ -65,7 +70,7 @@ const BoardPicker = ({ boards, current, onSwitch }) => {
             batch.delete(l.ref);
         }
         batch.delete(doc(db, 'Board', current.id));
-        await batch.commit();
+        await batch.commit().catch((err) => { console.error(err); window.alert("Couldn't delete the board. Please try again."); });
         setBusy(false); setOpen(false);
     };
 
@@ -117,9 +122,9 @@ const BoardPicker = ({ boards, current, onSwitch }) => {
 
                     {current && (
                         <button type="button" className="boardpicker__item boardpicker__danger"
-                            disabled={busy || boards.length < 2} onClick={deleteBoard}
+                            disabled={busy || boards.length < 2} aria-busy={busy} onClick={deleteBoard}
                             title={boards.length < 2 ? 'You need at least one board' : undefined}>
-                            <MdDelete /> <span>Delete board</span>
+                            {!busy && <MdDelete />} <span>{busy ? 'Deleting board…' : 'Delete board'}</span>
                         </button>
                     )}
                 </div>
