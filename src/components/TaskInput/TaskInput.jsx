@@ -3,6 +3,7 @@ import './TaskInput.css';
 import { AiOutlinePlus, AiFillPlusCircle } from 'react-icons/ai';
 import { addDoc, collection } from 'firebase/firestore';
 import { auth, db } from '../../firebase/firebase';
+import { inBackground } from '../../utils/write';
 
 // eslint-disable-next-line react/prop-types
 const TaskInput = ({ tasklist_id }) => {
@@ -16,7 +17,7 @@ const TaskInput = ({ tasklist_id }) => {
         }
     };
 
-    const AddNewTask = async () => {
+    const AddNewTask = () => {
         const docRef = collection(db, 'Task');
         const data = {
             uid: auth.currentUser.uid,
@@ -25,8 +26,8 @@ const TaskInput = ({ tasklist_id }) => {
             createdOn: new Date()
         };
         taskNameRef.current.value = '';
-        await addDoc(docRef, data);
         setIsInput(true);
+        inBackground(addDoc(docRef, data));
     };
 
     return (

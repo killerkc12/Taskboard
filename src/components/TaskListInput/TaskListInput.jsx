@@ -4,6 +4,7 @@ import './TaskListInput.css';
 import { AiOutlinePlus } from 'react-icons/ai';
 import { addDoc, collection } from 'firebase/firestore';
 import { auth, db } from '../../firebase/firebase';
+import { inBackground } from '../../utils/write';
 
 const TaskListInput = ({ board_id }) => {
     const [isInput, setIsInput] = useState(true);
@@ -15,7 +16,7 @@ const TaskListInput = ({ board_id }) => {
         }
     };
 
-    const AddNewTaskList = async () => {
+    const AddNewTaskList = () => {
         if (taskListNameRef.current.value !== '') {
             const docRef = collection(db, 'TaskList');
             const data = {
@@ -24,9 +25,9 @@ const TaskListInput = ({ board_id }) => {
                 board_id: board_id,
                 createdOn: new Date()
             };
-            await addDoc(docRef, data);
             taskListNameRef.current.value = '';
             setIsInput(true);
+            inBackground(addDoc(docRef, data));
         }
     };
 

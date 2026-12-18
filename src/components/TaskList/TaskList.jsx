@@ -143,13 +143,15 @@ const MenuOptions = (props) => {
   const current = props.taskList.color;
 
   // Deleting a list also deletes its tasks, so none are left behind.
+  const [deleting, setDeleting] = useState(false);
   const DeleteTask = async (id) => {
-    if (!window.confirm(`Delete "${props.taskList.tasklist_name}" and its tasks?`)) return;
+    if (deleting || !window.confirm(`Delete "${props.taskList.tasklist_name}" and its tasks?`)) return;
+    setDeleting(true);
     const tasks = await getDocs(query(collection(db, "Task"), where("uid", "==", auth.currentUser.uid), where("tasklist_id", "==", id)));
     const batch = writeBatch(db);
     tasks.docs.forEach((t) => batch.delete(t.ref));
     batch.delete(doc(db, "TaskList", id));
-    await batch.commit();
+    await batch.commit().catch((err) => { console.error(err); window.alert("Couldn't delete the list. Please try again."); setDeleting(false); });
   };
 
   const SetListColor = async (color) => {
@@ -197,9 +199,9 @@ const MenuOptions = (props) => {
           />
         </label>
       </div>
-      <div className="menu-item menu-item--danger" onClick={() => DeleteTask(props.taskList.id)}>
-        <MdDelete className="menu-icon" />
-        Delete list
+      <div className="menu-item menu-item--danger" aria-busy={deleting} onClick={() => DeleteTask(props.taskList.id)}>
+        {!deleting && <MdDelete className="menu-icon" />}
+        {deleting ? "Deleting list…" : "Delete list"}
       </div>
     </div>
   );
