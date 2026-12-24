@@ -64,3 +64,20 @@
 .main__container { display: flow-root; }
 .navbar__container { top: 0; left: 0; z-index: 700; }
 .home__container { margin-top: 6.4rem; }
+
+/* Board scrollbar: the board fills the screen so its scrollbar sits at the bottom, thin and quiet. */
+.home__tasklist {
+  min-height: calc(100vh - 17rem);
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.home__tasklist:hover { scrollbar-color: var(--border) transparent; }
+.home__tasklist::-webkit-scrollbar { height: 8px; }
+.home__tasklist::-webkit-scrollbar-track { background: transparent; }
+.home__tasklist::-webkit-scrollbar-thumb { background: var(--line); border-radius: 999px; }
+.home__tasklist:hover::-webkit-scrollbar-thumb { background: var(--border); }
+.home__tasklist::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+.home__tasklist > .tasklistinput__container { margin-right: 2.4rem; }
+.tasklist__container .tasklist__tasks { scrollbar-width: thin; scrollbar-color: var(--tl-hover) transparent; }
+@media screen and (max-width: 480px) { .home__tasklist { min-height: 0; } }
