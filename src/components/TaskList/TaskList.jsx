@@ -2,7 +2,6 @@
 import {
   collection,
   getDocs,
-  onSnapshot,
   query,
   updateDoc,
   where,
@@ -10,16 +9,17 @@ import {
   deleteField,
 } from "firebase/firestore";
 import { useDroppable } from "@dnd-kit/core";
-import { sortOpenTasks } from "../../utils/dueDate";
-import React, { useEffect, useState } from "react";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import React, { useState } from "react";
 import { auth, db } from "../../firebase/firebase";
-import Loader from "../Loader/Loader";
+import { SORTS } from "../../utils/tasks";
 import Task from "../Task/Task";
 import TaskInput from "../TaskInput/TaskInput";
 import "./TaskList.css";
+import { sortForList } from "../../utils/tasks";
 import { BsThreeDotsVertical } from "react-icons/bs";
 import Popup from "reactjs-popup";
-import { MdDelete } from "react-icons/md";
+import { MdDelete, MdDoneAll, MdSort } from "react-icons/md";
 import { doc } from "firebase/firestore";
 import { MdBrush, MdCheck, MdColorize } from "react-icons/md";
 import { IoIosArrowDown, IoIosArrowUp } from "react-icons/io";
@@ -34,98 +34,61 @@ const isLightColor = (hex) => {
   return L > 0.35;
 };
 
-const TaskList = (props) => {
-  const [task, setTask] = useState([]);
-  const [completedTask, setCompletedTask] = useState([]);
-  const [isTaskLoading, setTaskLoading] = useState(true);
-  const [isCompletedTaskCollapsed, setCompletedTaskCollapsed] = useState(false);
-  // The whole list is a drop target for tasks dragged from other lists.
-  const { setNodeRef, isOver } = useDroppable({ id: props.taskList.id });
-
-  // Live tasks for this list; the listener is removed when the list goes away.
-  useEffect(() => {
-    const q = query(
-      collection(db, "Task"),
-      where("uid", "==", auth.currentUser.uid),
-      where("tasklist_id", "==", props.taskList.id)
-    );
-    return onSnapshot(q, (querySnapshot) => {
-      const list = [];
-      const completedList = [];
-      querySnapshot.docs.forEach((doc) => {
-        if (doc.data().isCompleted === true)
-          completedList.push({ id: doc.id, ...doc.data() });
-        else list.push({ id: doc.id, ...doc.data() });
-      });
-      list.sort(sortOpenTasks);
-      setTask(list);
-      setCompletedTask(completedList);
-      setTaskLoading(false);
-    });
-  }, [props.taskList.id]);
+const TaskList = ({ taskList, tasks, onOpen }) => {
+  const [showCompleted, setShowCompleted] = useState(false);
+  const sort = taskList.sort || "due";
+  const open = sortForList(tasks.filter((t) => !t.isCompleted), sort);
+  const completed = tasks.filter((t) => t.isCompleted);
+  // The whole list is a drop target for tasks dragged from other lists (and onto its empty space).
+  const { setNodeRef, isOver } = useDroppable({ id: taskList.id, data: { type: "list", listId: taskList.id } });
 
   return (
     <div
       ref={setNodeRef}
-      className={`tasklist__container${isOver ? " is-drop-target" : ""}${isLightColor(props.taskList.color) ? " is-light" : ""}`}
-      style={{ backgroundColor: props.taskList.color }}
+      className={`tasklist__container${isOver ? " is-drop-target" : ""}${isLightColor(taskList.color) ? " is-light" : ""}${taskList.color ? "" : " no-color"}`}
+      style={{ backgroundColor: taskList.color }}
     >
-      {/* TODO: tasklist header */}
       <div className="tasklist__header">
         <div className="tasklist__header__name">
-          <span>{props.taskList.tasklist_name}</span>
+          <span>
+            {taskList.tasklist_name}
+            {open.length > 0 && <em className="tasklist__count">{open.length}</em>}
+          </span>
           <Popup
             trigger={
-              <div className="task__options">
+              <button type="button" className="task__options" aria-label={`Options for ${taskList.tasklist_name}`}>
                 <BsThreeDotsVertical />
-              </div>
+              </button>
             }
-            position="right top"
+            position="bottom right"
             on="click"
             closeOnDocumentClick
-            mouseLeaveDelay={300}
-            mouseEnterDelay={0}
-            contentStyle={{ padding: 0, border: "none" }}
-            arrowStyle={{ color: "#3A3C45" }}
-            arrow={true}
+            contentStyle={{ padding: 0, border: "none", background: "transparent", boxShadow: "none" }}
+            arrow={false}
           >
-            <MenuOptions taskList={props.taskList} />
+            <MenuOptions taskList={taskList} completed={completed} />
           </Popup>
         </div>
+        {sort !== "due" && <div className="tasklist__sortnote">Sorted: {SORTS.find((s) => s.value === sort)?.label}</div>}
       </div>
 
       <div className="tasklist__tasks">
-        {isTaskLoading ? (
-          <Loader />
-        ) : (
+        <TaskInput tasklist_id={taskList.id} />
+        <SortableContext items={open.map((t) => t.id)} strategy={verticalListSortingStrategy}>
+          {open.map((item) => (
+            <Task key={item.id} task={item} onOpen={onOpen} />
+          ))}
+        </SortableContext>
+        {open.length === 0 && (
+          <p className="tasklist__empty">{completed.length ? "All done here. 🎉" : "No tasks yet. Add one above, or drag one here."}</p>
+        )}
+        {completed.length > 0 && (
           <>
-            <TaskInput tasklist_id={props.taskList.id} />
-            {task?.map((item) => (
-              <div key={item.id}>
-                <Task task={item} />
-              </div>
-            ))}
-            <div
-              className="tasklist_completed_container"
-              onClick={() =>
-                setCompletedTaskCollapsed(!isCompletedTaskCollapsed)
-              }
-            >
-              <p className="tasklist_completed">
-                Completed ({completedTask.length})
-              </p>
-              {isCompletedTaskCollapsed ? (
-                <IoIosArrowUp className="up_arrow" />
-              ) : (
-                <IoIosArrowDown className="down_arrow" />
-              )}
-            </div>
-            {isCompletedTaskCollapsed &&
-              completedTask?.map((item) => (
-                <div key={item.id}>
-                  <Task task={item} isCompleted={true} />
-                </div>
-              ))}
+            <button type="button" className="tasklist_completed_container" aria-expanded={showCompleted} onClick={() => setShowCompleted(!showCompleted)}>
+              <span className="tasklist_completed">Completed ({completed.length})</span>
+              {showCompleted ? <IoIosArrowUp className="up_arrow" /> : <IoIosArrowDown className="down_arrow" />}
+            </button>
+            {showCompleted && completed.map((item) => <Task key={item.id} task={item} onOpen={onOpen} />)}
           </>
         )}
       </div>
@@ -157,9 +120,29 @@ const MenuOptions = (props) => {
   };
 
   const isCustom = !!current && !LIST_COLORS.includes(current.toLowerCase());
+  const sort = props.taskList.sort || "due";
+
+  const SetSort = (value) => updateDoc(doc(db, "TaskList", props.taskList.id), { sort: value });
+
+  const ClearCompleted = async () => {
+    if (!props.completed.length) return;
+    if (!window.confirm(`Delete ${props.completed.length} completed task${props.completed.length === 1 ? "" : "s"}?`)) return;
+    const batch = writeBatch(db);
+    props.completed.forEach((t) => batch.delete(doc(db, "Task", t.id)));
+    await batch.commit();
+  };
 
   return (
     <div className="menu menu--list">
+      <p className="menu-color__title"><MdSort className="menu-icon" />Sort by</p>
+      <div className="menu-sort" role="group" aria-label="Sort tasks by">
+        {SORTS.map((s) => (
+          <button key={s.value} type="button" className={`menu-due__chip${sort === s.value ? " is-active" : ""}`} aria-pressed={sort === s.value} onClick={() => SetSort(s.value)}>
+            {s.label}
+          </button>
+        ))}
+      </div>
+      <p className="menu-sort__hint">Starred tasks always stay on top. Dragging a task switches to My order.</p>
       <p className="menu-color__title"><MdBrush className="menu-icon" />List colour</p>
       <div className="menu-color__grid">
         <button
@@ -197,6 +180,12 @@ const MenuOptions = (props) => {
           />
         </label>
       </div>
+      {props.completed.length > 0 && (
+        <div className="menu-item" onClick={ClearCompleted}>
+          <MdDoneAll className="menu-icon" />
+          Delete completed ({props.completed.length})
+        </div>
+      )}
       <div className="menu-item menu-item--danger" onClick={() => DeleteTask(props.taskList.id)}>
         <MdDelete className="menu-icon" />
         Delete list

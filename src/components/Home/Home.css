@@ -1,7 +1,7 @@
 .home__container {
   margin-top: 5.5rem;
   padding: 1rem 4rem 1rem;
-  color: #fff;
+  color: var(--ink);
 }
 
 .home__tasklist {
@@ -9,7 +9,7 @@
 }
 
 .main__container {
-  background-color: #1f2024;
+  background-color: var(--bg);
   overflow-y: hidden;
   height: 100vh;
 }
@@ -36,3 +36,31 @@
     height: stretch;
   }
 }
+
+/* ---- Layout (v0.3) ---- */
+.main__container { background-color: var(--bg); min-height: 100vh; height: auto; overflow: visible; }
+.home__container { color: var(--ink); padding: 1rem 2.4rem 3rem; }
+.board_container { flex-wrap: wrap; gap: 1rem; padding: 1.5rem 1rem 0.5rem; }
+.home__title { margin: 0; font-size: 2rem; font-weight: 600; }
+.home__tasklist { align-items: flex-start; overflow-x: auto; padding-bottom: 1rem; scroll-snap-type: x proximity; }
+.home__tasklist > .tasklist__container { scroll-snap-align: start; }
+.home__empty { flex: none; width: 30rem; margin: 1rem; padding: 2rem; border: 1px dashed var(--border); border-radius: 1.5rem; color: var(--soft); font-size: 1.4rem; line-height: 1.5; }
+.home__empty h2 { margin: 0 0 0.6rem; font-size: 1.6rem; color: var(--ink); }
+.viewtabs { display: inline-flex; gap: 0.2rem; padding: 0.3rem; border-radius: 1rem; background: var(--surface); border: 1px solid var(--line); }
+.viewtabs button { display: inline-flex; align-items: center; gap: 0.6rem; height: 3.4rem; padding: 0 1.2rem; border: 0; border-radius: 0.8rem; background: transparent; color: var(--soft); font: inherit; font-size: 1.4rem; font-weight: 600; cursor: pointer; }
+.viewtabs button svg { font-size: 1.7rem; }
+.viewtabs button:hover { color: var(--ink); }
+.viewtabs button.is-active { background: var(--accent); color: #fff; }
+.viewtabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.viewtabs em { font-style: normal; font-size: 1.15rem; min-width: 2rem; height: 2rem; padding: 0 0.5rem; box-sizing: border-box; display: inline-grid; place-items: center; border-radius: 999px; background: #e5484d; color: #fff; }
+@media screen and (max-width: 480px) {
+  .home__container { padding: 0.5rem 1.2rem 3rem; }
+  .home__tasklist { flex-direction: column; flex-wrap: nowrap; align-items: stretch; overflow: visible; }
+  .board_container { padding: 1rem 0.2rem 0.5rem; }
+  .viewtabs { width: 100%; }
+  .viewtabs button { flex: 1; justify-content: center; }
+  .home__empty { width: auto; margin: 0.6rem 0; }
+}
+.main__container { display: flow-root; }
+.navbar__container { top: 0; left: 0; z-index: 700; }
+.home__container { margin-top: 6.4rem; }

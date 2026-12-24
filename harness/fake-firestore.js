@@ -21,6 +21,14 @@ export const addDoc = async (c, data) => { const id = `${c.coll.toLowerCase()}_$
 export const setDoc = async (r, data, opts) => { coll(r.coll).set(r.id, opts?.merge ? { ...(coll(r.coll).get(r.id) || {}), ...data } : { ...data }); notify(); };
 export const updateDoc = async (r, patch) => { const d = { ...coll(r.coll).get(r.id) }; for (const [k, v] of Object.entries(patch)) { if (v === DELETE) delete d[k]; else d[k] = v; } coll(r.coll).set(r.id, d); notify(); };
 export const deleteDoc = async (r) => { coll(r.coll).delete(r.id); notify(); };
-export const writeBatch = () => { const ops = []; return { delete: (r) => ops.push(r), commit: async () => { ops.forEach((r) => coll(r.coll).delete(r.id)); notify(); } }; };
+export const writeBatch = () => {
+  const ops = [];
+  return {
+    delete: (r) => ops.push(() => coll(r.coll).delete(r.id)),
+    update: (r, patch) => ops.push(() => { const d = { ...coll(r.coll).get(r.id) }; for (const [k, v] of Object.entries(patch)) { if (v === DELETE) delete d[k]; else d[k] = v; } coll(r.coll).set(r.id, d); }),
+    set: (r, data) => ops.push(() => coll(r.coll).set(r.id, { ...data })),
+    commit: async () => { ops.forEach((op) => op()); notify(); },
+  };
+};
 export const __seed = (data) => { for (const [c, docs] of Object.entries(data)) for (const [id, d] of Object.entries(docs)) coll(c).set(id, d); };
 export const __store = store;
