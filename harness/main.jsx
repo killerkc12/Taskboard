@@ -2,6 +2,7 @@ import React, { useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../src/theme.css';
 import '../src/index.css';
+import '../src/glass.css';
 import { applyTheme } from '../src/theme';
 applyTheme(new URLSearchParams(location.search).get('theme') || 'dark');
 import '../src/App.css';

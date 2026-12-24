@@ -1,0 +1,66 @@
+/* Glass look: a colour wash behind the app; lists, bars and panels are frosted glass.
+   Selectors start with "html" so they win over the component stylesheets. */
+html { --glass: rgba(42, 44, 60, 0.45); --glass-line: rgba(255, 255, 255, 0.09); --glass-hi: rgba(255, 255, 255, 0.06); --glass-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.75); --glass-strong: rgba(30, 32, 44, 0.85); }
+html[data-theme="light"] { --glass: rgba(255, 255, 255, 0.5); --glass-line: rgba(255, 255, 255, 0.75); --glass-hi: rgba(255, 255, 255, 0.85); --glass-shadow: 0 14px 34px -18px rgba(30, 41, 120, 0.25); --glass-strong: rgba(255, 255, 255, 0.88); }
+html body { background: #12131a; }
+html[data-theme="light"] body { background: #eef0f8; }
+html body::before {
+  content: ""; position: fixed; inset: -10vmax; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40vmax 40vmax at 10% 10%, rgba(38, 132, 252, 0.32), transparent 62%),
+    radial-gradient(34vmax 34vmax at 92% 14%, rgba(168, 85, 247, 0.26), transparent 62%),
+    radial-gradient(42vmax 42vmax at 80% 92%, rgba(6, 182, 212, 0.2), transparent 62%),
+    radial-gradient(34vmax 34vmax at 6% 92%, rgba(236, 72, 153, 0.16), transparent 62%);
+}
+html[data-theme="light"] body::before {
+  background:
+    radial-gradient(40vmax 40vmax at 10% 10%, rgba(38, 132, 252, 0.28), transparent 62%),
+    radial-gradient(34vmax 34vmax at 92% 14%, rgba(236, 72, 153, 0.18), transparent 62%),
+    radial-gradient(42vmax 42vmax at 80% 92%, rgba(6, 182, 212, 0.24), transparent 62%),
+    radial-gradient(34vmax 34vmax at 6% 92%, rgba(16, 185, 129, 0.16), transparent 62%);
+}
+html .main__container { background: transparent; }
+
+/* Frosted panels */
+html .tasklist__container.no-color,
+html .upcoming__group ul,
+html .viewtabs,
+html .home__empty,
+html .tasklistinput__container {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-hi);
+}
+html .tasklistinput__container { border-style: dashed; box-shadow: none; }
+/* Coloured lists keep their colour, with a glossy sheen */
+html .tasklist__container:not(.no-color) {
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 55%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+/* Bars, menus and the details panel: more solid */
+html .navbar__container {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  border-bottom: 1px solid var(--glass-line);
+}
+html .details__panel,
+html .menu,
+html .sidebar__panel {
+  background: var(--glass-strong);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border-color: var(--glass-line);
+}
+html .details__backdrop { background: rgba(0, 0, 0, 0.3); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+html .search__logo_container, html .input__container { background: var(--glass); border-color: var(--glass-line); }
+html .viewtabs button.is-active { box-shadow: 0 8px 20px -8px rgba(38, 132, 252, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+html .task__drag-overlay { background: var(--glass-strong); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+@media (prefers-reduced-transparency: reduce) {
+  html .tasklist__container.no-color, html .upcoming__group ul, html .viewtabs, html .navbar__container,
+  html .details__panel, html .menu { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--surface); }
+}
