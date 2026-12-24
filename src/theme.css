@@ -1,0 +1,44 @@
+/* Colours for the dark (default) and light themes. The app sets data-theme on <html>. */
+:root {
+  color-scheme: dark;
+  --bg: #1f2024;
+  --surface: #292a2f;
+  --surface-2: #2a2c33;
+  --surface-3: #33353c;
+  --elevated: #3a3c45;
+  --hover: #45474f;
+  --border: #4a4c56;
+  --line: #2e3038;
+  --ink: #ffffff;
+  --ink-2: #e7e8ec;
+  --soft: #a2a5b0;
+  --muted: #8a8d99;
+  --hover-tint: rgba(255, 255, 255, 0.07);
+  --accent: #2684fc;
+  --accent-text: #7db4ff;
+  --red-text: #ff8a7a;
+  --amber-text: #ffcf4d;
+  --shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.6);
+  --navbar-shadow: rgb(169 174 183 / 30%) 0 0.1rem 0.2rem 0;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --surface-3: #eef0f4;
+  --elevated: #ffffff;
+  --hover: #eef0f4;
+  --border: #d5d8e0;
+  --line: #e4e6ec;
+  --ink: #1a1b1f;
+  --ink-2: #2b2d33;
+  --soft: #5c606b;
+  --muted: #6b6f7a;
+  --hover-tint: rgba(0, 0, 0, 0.05);
+  --accent-text: #1652b8;
+  --red-text: #b42318;
+  --amber-text: #8a5a00;
+  --shadow: 0 16px 36px -14px rgba(20, 24, 40, 0.28);
+  --navbar-shadow: rgb(20 24 40 / 8%) 0 0.1rem 0.3rem 0;
+}

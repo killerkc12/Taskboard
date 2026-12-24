@@ -1,0 +1,25 @@
+.upcoming { max-width: 76rem; padding: 1rem; display: flex; flex-direction: column; gap: 2rem; }
+.upcoming__group h2 { display: flex; align-items: center; gap: 0.8rem; margin: 0 0 0.8rem 0.4rem; font-size: 1.5rem; font-weight: 700; color: var(--ink); }
+.upcoming__group h2 span { font-size: 1.2rem; font-weight: 600; color: var(--soft); background: var(--hover-tint); border-radius: 999px; padding: 0.1rem 0.8rem; }
+.upcoming__group--overdue h2 { color: var(--red-text); }
+.upcoming__group--today h2 { color: var(--amber-text); }
+.upcoming__group ul { list-style: none; margin: 0; padding: 0.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: 1.4rem; }
+.upcoming__row { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; border-radius: 1rem; cursor: pointer; font-size: 1.5rem; outline: none; }
+.upcoming__row:hover { background: var(--hover-tint); }
+.upcoming__row:focus-visible { box-shadow: 0 0 0 2px var(--accent) inset; }
+.upcoming li + li .upcoming__row { border-top: 1px solid var(--line); border-radius: 0; }
+.upcoming li + li .upcoming__row:hover { border-radius: 1rem; }
+.upcoming__check, .upcoming__star { flex: none; display: grid; place-items: center; width: 2.8rem; height: 2.8rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); font-size: 1.9rem; cursor: pointer; }
+.upcoming__check:hover { color: var(--accent); }
+.upcoming__star { color: var(--muted); border-radius: 0.8rem; }
+.upcoming__star.is-on { color: #f5b301; }
+.upcoming__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.upcoming__name { overflow-wrap: anywhere; }
+.upcoming__where { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; font-size: 1.25rem; color: var(--soft); }
+.upcoming__link { padding: 0; border: 0; background: none; color: var(--accent-text); font: inherit; cursor: pointer; }
+.upcoming__link:hover { text-decoration: underline; }
+.upcoming__sub { display: inline-flex; align-items: center; gap: 0.2rem; margin-left: 0.6rem; }
+.upcoming__empty { max-width: 46rem; margin: 4rem auto; text-align: center; color: var(--soft); font-size: 1.5rem; line-height: 1.5; }
+.upcoming__empty svg { font-size: 4.4rem; color: var(--accent-text); }
+.upcoming__empty h2 { margin: 0.8rem 0 0.4rem; font-size: 2rem; color: var(--ink); }
+@media (max-width: 480px) { .upcoming { padding: 0.4rem 0; } .upcoming__row { padding: 1rem 0.8rem; } }

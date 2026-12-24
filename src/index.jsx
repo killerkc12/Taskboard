@@ -1,6 +1,10 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import './theme.css';
 import './index.css';
+import { applyTheme } from './theme';
+
+applyTheme();
 import App from './App';
 import { registerSW } from 'virtual:pwa-register';
 import { initAnalytics, showUpdateToast } from '@killerkc12/shared';

@@ -1,11 +1,11 @@
 .tasklistinput__container {
   height: 8vh;
   min-width: 30rem;
-  background-color: #292a2f;
+  background-color: var(--surface);
   margin: 1rem;
   border-radius: 1.5rem;
   display: flex;
-  color: #fff;
+  color: var(--ink);
 }
 
 .tasklistinput__button {
@@ -38,7 +38,7 @@
   border: none;
   outline: none;
   /* border-bottom: .1rem solid #fff; */
-  color: #fff;
+  color: var(--ink);
 }
 
 @media screen and (max-width: 350px) {
@@ -50,3 +50,11 @@
     padding-left: 6.5rem;
   }
 }
+
+/* v0.3 */
+.tasklistinput__container { flex: none; width: 30rem; min-width: 30rem; box-sizing: border-box; background: transparent; border: 1px dashed var(--border); color: var(--soft); }
+.tasklistinput__container:hover { color: var(--ink); border-color: var(--accent); background: var(--hover-tint); }
+.tasklist__input { color: var(--ink); }
+@media screen and (max-width: 480px) { .tasklistinput__container { width: 100%; min-width: 0; margin: 0.6rem 0; } }
+.tasklistinput__container { height: 5.6rem; align-items: center; justify-content: center; cursor: pointer; }
+.tasklistinput__button { padding-left: 0; gap: 0.4rem; }
